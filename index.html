@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>启明 · 全息课堂</title>
+<meta name="description" content="带着机器人 Mio 在全息大厅里走，四扇门通四条走廊，一扇小门一节 AI 素养课，有五课能学。">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="world">
+  <canvas id="cv" tabindex="0" aria-label="全息课堂。用方向键走路，走到门口按空格进去。"></canvas>
+  <div id="hud"><div id="place" class="glass"><b></b><span></span></div><button id="home" class="glass" hidden>‹ 回大厅</button></div>
+  <div id="exp" class="glass"></div>
+  <nav id="dir" aria-label="课程目录">
+    <div id="list" class="glass" hidden><div id="tabs"></div><div id="cards"></div></div>
+    <button id="fold" class="glass" aria-expanded="false" aria-controls="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>目录</span></button>
+  </nav>
+  <div id="strip" class="glass" role="status" hidden><div class="who"></div><p></p><button hidden></button></div>
+</div>
+<section id="lesson" hidden>
+  <header><button id="back" aria-label="回走廊"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b id="ttl"></b><ol id="steps"></ol></header>
+  <main id="page"></main>
+  <aside id="pal"><div class="say"><b>Mio</b><p id="said" role="status"></p></div><div id="body"></div></aside>
+  <footer><div class="bar"><button id="prev">上一页</button><button id="next">下一步</button></div></footer>
+</section>
+<div id="fade" aria-hidden="true"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
