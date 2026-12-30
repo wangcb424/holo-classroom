@@ -2,7 +2,7 @@
 import { LESSONS, words, esc, plain } from "./lessons.js"; import { mio, dance, scene, GLYPH, desert, bot } from "./art.js"; import { mind, wake, ask } from "./mind.js";
 const $ = id => document.getElementById(id), STEPS = ["开场", "任务", "比较", "自己试试", "学习成果"], STEP = [0, 1, 2, 2, 2, 3, 4], WAIT = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 650;
 let L, id, S, back, finish, busy = 0; const kept = new Map(); // 中途回走廊再进来，接着上次那一页
-const pal = (m = ["normal", ""]) => { const [f, t] = m; if ($("pal").dataset.f !== f) { $("pal").dataset.f = f; $("body").innerHTML = mio(f); $("body").classList.remove("pop"); void $("body").offsetWidth; $("body").classList.add("pop"); } $("said").textContent = t; };
+const pal = (m = ["normal", ""]) => { const [f, t] = m; if ($("pal").dataset.f !== f) { $("pal").dataset.f = f; $("body").innerHTML = mio(f); } $("said").textContent = t; };
 const line = m => (typeof m === "function" ? m(S.sel) : m);
 
 // ---------- 零件 ----------
