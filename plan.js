@@ -4,12 +4,12 @@ export const CELL = 16, DEEP = 8, FLAT = DEEP / CELL, WALL = 5 * CELL, FLOOR = W
 export const MIO = { w: 16, h: 17 }, PORTAL = { w: 36, h: 51, in: 28, ring: 28 }, DOORWAY = { w: 34, h: 43, in: 30 }, CORE = 2 * CELL, SLOT = 4 * CELL; // 大厅的门、走廊的门、大厅中间光圈的半径、走廊每扇门占的宽
 const at = (c, r) => ({ x: c * CELL, y: WALL + r * DEEP });
 
-// 大厅。竖着的屏幕（up）门排两行，横的排一行。线从门脚走到光圈边上
+// 大厅。竖着的屏幕（up）门排两行，横的排一行。线从门脚走到光圈边上。town：从启明市的学堂进来时，靠墙正中多一扇回镇上的门，跟别的门一样大
 export function hallPlan(up) {
   const [cols, rows] = up ? [10, 27] : [24, 17], w = cols * CELL, h = WALL + rows * DEEP, core = up ? at(5, 23) : at(12, 12), gates = up ? [at(3, 6), at(7, 6), at(3, 17), at(7, 17)] : [at(4, 6), at(9, 4), at(15, 4), at(20, 6)];
   const foot = g => [g.x, g.y + PORTAL.ring * FLAT], edge = x => [x, Math.round(core.y - Math.sqrt(1 - ((x - core.x) / CORE) ** 2) * CORE * FLAT)], turn = at(0, up ? 8 : 9).y, flip = pts => pts.map(([x, y]) => [w - x, y]);
   const left = up ? [[foot(gates[0]), [gates[0].x, turn], [72, turn], edge(72)], [foot(gates[2]), [gates[2].x, core.y]]] : [[foot(gates[0]), [gates[0].x, core.y], [core.x - CORE, core.y]], [foot(gates[1]), [gates[1].x, turn], [core.x - CELL, turn], edge(core.x - CELL)]];
-  return { w, h, core, gates, wires: up ? [left[0], flip(left[0]), left[1], flip(left[1])] : [left[0], left[1], flip(left[1]), flip(left[0])] };
+  return { w, h, core, gates, town: at(up ? 5 : 12, 2), wires: up ? [left[0], flip(left[0]), left[1], flip(left[1])] : [left[0], left[1], flip(left[1]), flip(left[0])] };
 }
 // 走廊。两头是回大厅的门；每个分组先空 2 格立一根柱子，再一课一扇门。门的中心都在格线上
 export function corridorPlan(r) {

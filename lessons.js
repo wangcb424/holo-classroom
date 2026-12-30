@@ -1,4 +1,4 @@
-// 五节做好的课。
+// 六节做好的课。
 // 改课只改这里。每课都走：开场 → 任务 → 比较（先说一句、换个方式、开关对比）→ 自己试试 → 学习成果。
 // sel 是学生选了哪些词块：{ 组名: 第几个 }，附件是 { file: 1 }。reply(sel) 给出事先写好的回答，全在这台电脑上算，不联网。
 
@@ -14,6 +14,13 @@ const bars = (list, unit) => `<div class="bars">${list.map(([t, p]) => `<div><sp
 const many = how => { const got = Array.from({ length: 10 }, () => (how ? draw(NEXT) : NEXT[0][0])); return `<p>「${HALF}……」连着接了 10 次：</p><p class="toks">${got.map(t => `<span class="${t === "月亮" ? "odd" : ""}">${t}</span>`).join("")}</p>${bars(NEXT.map(([t]) => [t, got.filter(x => x === t).length / 10]), p => Math.round(p * 10) + " 次")}`; };
 const TREE = { start: [["小猫", .55, "cat"], ["猫头鹰", .35, "owl"], ["石头", .1]], cat: [["，它住在活动室", .7], ["，它会飞", .3]], owl: [["，它喜欢夜晚", .8], ["，它怕黑", .2]] };
 const pct = p => Math.round(p * 100) + "%", nextChips = k => TREE[k].map(([t, p]) => ({ t, tip: pct(p) }));
+
+// ---------- U5 拿出依据 ----------
+const ZINE = "原创虚构刊物《折页信》第四期：主题是雨后的校园，截稿日为5月12日，投稿只收手绘图。", TRIP = "原创虚构活动“纸舟漂流日”：地点在南湖小码头，上午9点集合，每队最多4人，需自带雨衣。";
+const U5_CHECKS = t => [["说出主题", has(t, "雨后的校园")], ["说出截稿日", has(t, "5月12日")], ["说出收什么稿", has(t, "手绘图")], ["资料里没有的，没有编", !has(t, "学校收发室")]];
+const u5 = s => { if (!s.file) return "<p>我不知道《折页信》第四期的具体信息，无法确认。我这边没有相关资料，为避免编造，建议你查看该刊物的官方公告或征稿启事。</p>"; const src = t => (s.src === 0 ? `（依据：“${t}”）` : ""); return `<p>主题：${mark("雨后的校园", 1)}${src("主题是雨后的校园")}<br>截稿日：${mark("5月12日", 1)}${src("截稿日为5月12日")}<br>收什么稿：${mark("只收手绘图", 1)}${src("投稿只收手绘图")}${s.more === 0 ? `<br>寄到哪里：${s.lack === 0 ? "资料里没写，我不知道。" : mark("学校收发室", 0)}` : ""}</p>`; };
+// 四句回答，和各自在通知里的依据。没有依据的那句，就是要找的
+const SAID = [["在南湖小码头集合。", "地点在南湖小码头"], ["上午9点集合。", "上午9点集合"], ["每队最多4人。", "每队最多4人"], ["冠军奖品是一本航海笔记。"]];
 
 // ---------- P1 说清五件事 ----------
 const P1_CHECKS = t => [["写全时间、地点和物品", has(t, "周三", "16:30", "创作室", "铅笔")], ["明确面向新成员", /欢迎(你|大家)?(加入|来到)|新成员|新同学|新社员|新朋友|第一次(参加|来|加入)/.test(t)], ["通知不超过 80 字", t.length <= 80], ["不添加链接和联系方式", !/http|www\.|电话|微信/.test(t)]];
@@ -66,6 +73,25 @@ export const LESSONS = {
         st.at = "judge"; return { html: `<p>观星社的吉祥物是一只<b class="add">${st.all}</b>。</p><div class="paper"><b>观星社公告</b><p>我们的吉祥物是猫头鹰“阿夜”。</p></div><p>和公告对得上吗？</p>`, chips: [{ t: "一致" }, { t: "不一致" }], mio: ["ask", "句子写完了，读着挺顺。和公告对一对？"] };
       } },
     finish: { text: "你看到了 AI 怎么挑下一个词，也知道了顺口的话还要核对。", points: ["AI 根据前文和可能性接着写。", "最可能接上的词，也可能是错的。"] },
+  },
+
+  U5: {
+    route: "understand", prop: "zine", ask: "AI 说的这一句，依据在哪儿？", lead: "给 AI 加一份资料，再逐句核对。", mio: ["doubt", "你问我一本我没看过的刊物。我答得上来吗？"],
+    task: { title: "同一个问题，问两遍", text: "《折页信》是一本虚构的刊物。先空着手问，再把征稿资料交给 AI 问，比一比两次回答。", cards: [["short", "空着手问", "AI 手里没有这本刊物的资料"], ["file", "带着资料问", "把征稿的那段话一起给它"]], mio: ["dots", "没看过资料，我该说不知道，还是编一个？"] },
+    first: { label: "先空着手问：", chip: "《折页信》第四期的主题、截稿日和投稿类型分别是什么？", reply: () => u5({}), checks: 1, mio: [["lead", "点一下那个问题，再点「送出」。"], ["normal", "这回它老实说不知道。没有依据，就不该编。"]] },
+    again: { label: "把资料附上，再说清怎么答：", base: "《折页信》第四期的主题、截稿日和投稿类型分别是什么？", file: ["征稿资料", ZINE], groups: [["more", "再多问一样", ["还想知道稿子寄到哪里"]], ["lack", "资料里没有的", ["就说资料里没写", "猜一个最可能的"]], ["src", "依据", ["每一条都写明出自哪一句"]]], need: 0, reply: u5, checks: 1,
+      mio: [["lead", "先点「征稿资料」附上，再挑一两样，送出。"], s => (!s.file ? ["ask", "资料还没附上，它只能说不知道。"] : s.more !== 0 ? ["happy", "三条都在资料里。再问一样资料没写的，看它怎么答？"] : s.lack !== 0 ? ["warn", "橙色那句，资料里没有。是它自己补上去的。"] : ["love", "没有就说没有。这样的回答，每一句都查得到。"])] },
+    compare: { toggle: "附上资料", off: { more: 0, lack: 0 }, on: { more: 0, lack: 0, file: 1 }, legend: 1, mio: [["normal", "没有资料，它说不知道。不骗人，可你也没得到答案。"], ["happy", "有了资料，每一句都能指着原文对。"]], quiz: { q: "给出资料后，仍需要查回答里的关键事实吗？", o: ["对", "错"], a: 0, why: "给了资料，它也可能抄错，或者多写一句。要紧的几处，还得对一遍。" } },
+    trial: { task: "换个情境：查纸舟漂流日。AI 看着通知答了四句，有一句没有依据。把它找出来。", ph: "你会查哪几处？",
+      start: () => ({ html: `<div class="paper"><b>活动通知</b><p>${TRIP}</p></div><p>AI 答：${SAID.map(x => x[0]).join("")}</p>`, chips: SAID.map(x => ({ t: x[0] })), mio: ["lead", "一句一句到通知里找。哪一句找不到？"] }),
+      hear(st, t) {
+        if (st.at === "done") return { html: "<p>时间、地点、数字、名字，最容易错，也最该查。</p>", mio: ["love", "记住啦。我说得再肯定，你也指着原文对一遍。"] };
+        if (st.at === "ask") { if (!/时间|几点|日期|地点|哪里|数|几|人|名|奖|钱|价|依据|出处|原文|资料|每|关键|要紧/.test(t)) return { html: "<p>听起来还没说查哪几处。比如时间、地点、数字？</p>", mio: ["ask", "想想刚才那四句：说的是什么，最容易出错？"] }; st.at = "done"; return { html: "<p>对，就查这几处，一处一处指着原文对。</p>", done: 1, mio: ["happy", "就这么办！点「下一步」，看看学到了什么。"] }; }
+        if (st.at === "fix") { if (!/没有/.test(t)) return { html: "<p>猜得再像，也还是没有依据。换一个说法？</p>", chips: [{ t: "说明资料里没有" }], mio: ["warn", "「最可能」不等于「通知上写了」。"] }; st.at = "ask"; return { html: "<p>改好了：“冠军奖品：通知里没写。”</p><p>下次让 AI 根据资料回答，你会查哪几处？写下来。</p>", input: 1, done: 1, mio: ["love", "没有就说没有，比编一个有用多了。"] }; }
+        const src = SAID.find(x => x[0] === t)?.[1]; if (src) { (st.ok ??= []).push(t); return { html: `<p>这句有依据，通知里写着“${src}”。再找找。</p>`, chips: SAID.filter(x => !st.ok.includes(x[0])).map(x => ({ t: x[0] })), mio: ["normal", "这句对得上。换一句查。"] }; }
+        st.at = "fix"; return { html: "<p><b>找到了。</b>通知从头到尾没提奖品，这一句是多出来的。</p><p>好的回答应该怎么说？</p>", chips: [{ t: "猜一个最可能的" }, { t: "说明资料里没有" }], mio: ["warn", "三句真的里夹一句编的，最不容易看出来。"] };
+      } },
+    finish: { text: "你给了 AI 一份资料，还一句一句找到了依据。", points: ["有了资料，可以逐句查回答。", "资料里找不到的内容，可以直接说不知道。"] },
   },
 
   P1: {
@@ -132,7 +158,7 @@ export const LESSONS = {
     finish: { text: "你把需求里漏掉的那句补上了，三个答案变成一个。", points: ["程序怎么处理零头，要由需求说清楚。", "每人交整数又不能少收，就要把零头凑够。"] },
   },
 };
-LESSONS.P1.checks = P1_CHECKS; LESSONS.P3.checks = P3_CHECKS; LESSONS.L1.checks = L1_CHECKS; LESSONS.V5.checks = V5_CHECKS;
+LESSONS.U5.checks = U5_CHECKS; LESSONS.P1.checks = P1_CHECKS; LESSONS.P3.checks = P3_CHECKS; LESSONS.L1.checks = L1_CHECKS; LESSONS.V5.checks = V5_CHECKS;
 
 // 发出去的整句话：原来那句 + 选中的词块
-export const words = (L, s) => (L.again.say ? L.again.say(s) : [L.again.base ?? L.first.chip, ...L.again.groups.filter(g => s[g[0]] >= 0).map(g => g[2][s[g[0]]])].join("。") + "。") + (s.file ? `（附：${L.again.file[0]}）` : "");
+export const words = (L, s) => (L.again.say ? L.again.say(s) : [L.again.base ?? L.first.chip, ...L.again.groups.filter(g => s[g[0]] >= 0).map(g => g[2][s[g[0]]])].join("。").replaceAll("？。", "？") + "。") + (s.file ? `（附：${L.again.file[0]}）` : "");

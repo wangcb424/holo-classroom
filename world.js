@@ -1,7 +1,7 @@
 // 会走路的那一层：全息大厅（四个门）和四条走廊（每课一个小门）。先画在一张小画布上再放大，字单独画在大画布上，才清楚
 import { pose, mark, icon } from "./art.js"; import { ROUTES } from "./routes.js"; import { LESSONS } from "./lessons.js"; import { CELL, DEEP, FLAT, WALL, FLOOR, CORE, PORTAL, DOORWAY, FRONT, hallPlan, corridorPlan, bump, route } from "./plan.js";
 const $ = id => document.getElementById(id), cv = $("cv"), g = cv.getContext("2d"), low = document.createElement("canvas"), q = low.getContext("2d");
-export const HUE = { understand: "#5fd4ff", prompting: "#c0a2ff", build: "#ffb64a", code: "#5df0b4", hall: "#8fb4ff" };
+export const HUE = { understand: "#5fd4ff", prompting: "#c0a2ff", build: "#ffb64a", code: "#5df0b4", hall: "#8fb4ff", town: "#ffd98a" };
 const hash = (x, y) => { let n = (x * 374761393 + y * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const R = (o, x, y, w, h, c, a = 1) => { o.globalAlpha = a; o.fillStyle = c; o.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); o.globalAlpha = 1; };
@@ -33,6 +33,7 @@ const count = r => r.groups.flatMap(x => x.lessons);
 function hall() {
   const up = tall(), { w, h, core: { x: cx, y: cy }, gates: at, wires: lines } = hallPlan(up), core = [cx, cy];
   const gates = ROUTES.map((r, i) => { const all = count(r), n = all.filter(l => ready(l.id)).length; return { ...at[i], to: r.id, c: HUE[r.id], icon: icon(r.id, "#ffffff"), title: r.title, sub: `${all.length} 课`, open: 1, tell: ["lead", `这是「${r.title}」的门。里面有 ${r.groups.map(x => x.title).slice(0, 3).join("、")}${r.groups.length > 3 ? "……" : ""}一共 ${all.length} 课，现在能学 ${n} 课。`] }; });
+  if (town) gates.push({ ...hallPlan(up).town, to: "town", c: HUE.town, icon: icon("town", "#ffffff"), title: "回镇上", sub: "旧货码头", open: 1, word: "回镇上", tell: ["lead", "从这儿出去，就回到镇上了。"] });
   // 每扇门到中间那圈光之间有一条线，数据在上面来回跑
   const wires = lines.map((pts, i) => ({ pts, c: gates[i].c }));
   const bg = sheet(w, h), o = bg.getContext("2d"); R(o, 0, WALL, w, h - WALL, "#100d33");
@@ -47,7 +48,7 @@ function hall() {
 function floor(o, w, h) { for (let x = 0; x < w; x += CELL) R(o, x, WALL, 1, h, "#8f9bff", x % (4 * CELL) ? .14 : .32); for (let y = DEEP; y < h; y += DEEP) R(o, 0, WALL + y, w, 1, "#8f9bff", y % (4 * DEEP) ? .1 : .32); }
 function wall(o, w, h) { const f = o.createLinearGradient(0, 0, 0, h); f.addColorStop(0, "#15124a"); f.addColorStop(1, "#2b2680"); o.fillStyle = f; o.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 16) R(o, x, 0, 1, h, "#8f9bff", x % 64 ? .1 : .26); for (let i = 0; i < w / 7; i++) R(o, hash(i, 3) * w, 4 + hash(i, 5) * (h - 14), 1 + hash(i, 9) * 5, 1, "#9fc4ff", .12 + hash(i, 7) * .22); R(o, 0, 0, w, 1, "#8fdcff", .85); R(o, 0, h - 2, w, 1, "#8fdcff", .9); R(o, 0, h - 1, w, 1, "#dff6ff", .75); }
 function corridor(r) {
-  const c = HUE[r.id], home = { title: "回大厅", to: "", home: 1, open: 1, c: "#cfe0ff", tell: ["lead", "从这儿回大厅，去看看别的路线。"] }, { w, h, home: ends, lessons, posts: segs } = corridorPlan(r), doors = [{ ...home, x: ends[0] }];
+  const c = HUE[r.id], home = { title: "回大厅", to: "", word: "回大厅", open: 1, c: "#cfe0ff", tell: ["lead", "从这儿回大厅，去看看别的路线。"] }, { w, h, home: ends, lessons, posts: segs } = corridorPlan(r), doors = [{ ...home, x: ends[0] }];
   for (const l of lessons) { const ok = ready(l.id); doors.push({ x: l.x, id: l.id, to: `${r.id}/${l.id}`, title: l.title, open: ok, c, tell: ok ? ["happy", `「${l.title}」能学，进去看看？`] : ["dots", `「${l.title}」还没做，这扇门打不开。亮着的门才能进。`] }); }
   doors.push({ ...home, x: ends[1] }); const bg = sheet(w, h), o = bg.getContext("2d"), fg = sheet(w, h), p = fg.getContext("2d"); wall(o, w, WALL); R(o, 0, 13, w, 1, c, .5); R(o, 0, 1, w, 12, c, .1);
   const f = o.createLinearGradient(0, WALL, 0, FLOOR); f.addColorStop(0, "#1d1a58"); f.addColorStop(1, "#0f0c32"); o.fillStyle = f; o.fillRect(0, WALL, w, FLOOR - WALL);
@@ -61,15 +62,15 @@ function corridor(r) {
 
 // ---------- 状态 ----------
 let M = null, cam = {}, on = false, busy = false, near = null, goal = null, hold = null, born = 0, done = [], last = 0, lift = 0; const P = { x: 0, y: 0, d: "d", go: 0, run: 0, n: 0 }, keys = [], trail = [];
-let say = () => {}, enter = () => {}, face = () => {};
-export const setup = f => { ({ say, enter, face } = f); requestAnimationFrame(loop); };
+let say = () => {}, enter = () => {}, face = () => {}, town = false; // town：是从启明市的学堂进来的
+export const setup = f => { ({ say, enter, face, town } = f); requestAnimationFrame(loop); };
 export const where = () => ({ scene: M?.id, x: P.x, y: P.y, d: P.d, near: near?.to ?? null, title: near?.title, moving: !!P.go, act: doing?.k ?? null, on, busy, w: M?.w, doors: M && (M.doors ?? M.gates).map(d => ({ to: d.to, x: d.x, y: d.y ?? WALL, open: !!d.open, id: d.id })), cam });
 // 进一个场景。from：从哪儿出来的（路线名或课号），就站在那个门口。beam：从目录传送来的，落下一道光
 export function show(id, from, finished, beam) {
   done = finished; M = id === "hall" ? hall() : corridor(ROUTES.find(r => r.id === id)); const o = (M.doors ?? M.gates).find(d => (M.doors ? d.id === from && from : d.to === from));
   if (id === "hall" && !o) { [P.x, P.y] = M.core; born = performance.now(); } else if (o) { P.x = o.x; P.y = o.y ? o.y + 18 : WALL + 20; } else { P.x = 88; P.y = WALL + 26; }
   if (beam) born = performance.now(); still = performance.now(); fresh = true; doing = !beam && done.includes(from) ? { k: "cheer", t: still + 350 } : null; greet = doing && o;
-  P.d = o || id === "hall" ? "d" : "r"; P.go = P.run = 0; goal = hold = near = null; keys.length = trail.length = 0; busy = false; on = true; say(...M.tell);
+  P.d = o || id === "hall" ? "d" : "r"; P.go = P.run = 0; goal = hold = null; near = from === "town" ? o : null; /* 刚从镇上进来，先介绍大厅，别急着说怎么回去 */ keys.length = trail.length = 0; busy = false; on = true; say(...M.tell);
 }
 export const hide = () => { on = false; keys.length = 0; goal = hold = null; };
 addEventListener("resize", () => { if (on && M?.id === "hall" && (M.w < 200) !== tall()) show("hall", null, done); });
@@ -81,7 +82,7 @@ addEventListener("keyup", e => { const i = keys.indexOf(DIR[e.code]); if (i >= 0
 export const act = () => { if (near && !busy) near.open ? walkTo(near) : say(...near.tell); };
 const front = o => [o.x, o.y ? o.y + 14 : WALL + 14], way = ([x, y]) => route(M.gates, [P.x, P.y], [clamp(x, M.box[0], M.box[2]), clamp(y, M.box[1], M.box[3])]), walkTo = o => { goal = { pts: [...way(front(o)), ...(o.open ? [[o.x, o.y ? o.y - 2 : WALL - 4]] : [])], o }; };
 const spot = e => { const r = cv.getBoundingClientRect(), k = cam.d / cam.z; return [(e.clientX - r.left) * k + cam.x, (e.clientY - r.top) * k + cam.y]; };
-cv.addEventListener("pointerdown", e => { if (!on || busy) return; const [x, y] = spot(e), o = M.doors ? M.doors.find(d => Math.abs(d.x - x) < 31 && y > 13 && y < WALL + 3) : M.gates.find(d => Math.abs(d.x - x) < 26 && y > d.y - 74 && y < d.y + 4); keys.length = 0; if (o) return walkTo(o); try { cv.setPointerCapture(e.pointerId); } catch {} hold = { e, t: performance.now() }; goal = { pts: way([x, y]) }; });
+cv.addEventListener("pointerdown", e => { if (!on || busy) return; const [x, y] = spot(e), o = M.doors ? M.doors.find(d => Math.abs(d.x - x) < 31 && y > 13 && y < WALL + 3) : M.gates.filter(d => Math.abs(d.x - x) < 26 && y > d.y - 74 && y < d.y + 4).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]; keys.length = 0; if (o) return walkTo(o); try { cv.setPointerCapture(e.pointerId); } catch {} hold = { e, t: performance.now() }; goal = { pts: way([x, y]) }; });
 cv.addEventListener("pointermove", e => { if (hold) hold.e = e; }); for (const n of ["pointerup", "pointercancel"]) cv.addEventListener(n, () => { if (hold && performance.now() - hold.t > 260) goal = null; hold = null; });
 export function go(o) { if (busy) return; busy = true; goal = hold = null; keys.length = 0; enter(o); }
 function step(dt) {
@@ -94,7 +95,7 @@ function step(dt) {
   const [nx, ny] = goal ? [P.x + dx * v, P.y + dy * v] : bump(M.gates, P.x, P.y, dx * v, dy * v, !!gate), into = o?.open && (!goal || goal.o === o); P.x = clamp(nx, x0, x1); P.y = clamp(ny, into ? WALL - 4 : y0, y1);
   if (into && P.y < y0) { P.x += clamp(o.x - P.x, -v, v); if (P.y < WALL + 2) return go(o); }
 }
-function look() { let b = null, m = 1e9; for (const o of M.doors ?? M.gates) { const dx = Math.abs(o.x - P.x), dy = P.y - (o.y ?? WALL); if (dx < (M.doors ? 24 : 27) && dy > -4 && dy < (M.doors ? 40 : 48) && dx < m) { m = dx; b = o; } } if (b === near) return; near = b; if (b) say(b.tell[0], done.includes(b.id) ? `「${b.title}」学过了，再进去看一遍也行。` : b.tell[1], b.open && (() => walkTo(b)), b.home ? "回大厅" : "进去"); else if (P.go) say(); }
+function look() { let b = null, m = 1e9; for (const o of M.doors ?? M.gates) { const dx = Math.abs(o.x - P.x), dy = P.y - (o.y ?? WALL); if (dx < (M.doors ? 24 : 27) && dy > -4 && dy < (M.doors ? 40 : 48) && dx < m) { m = dx; b = o; } } if (b === near) return; near = b; if (b) say(b.tell[0], !done.includes(b.id) ? b.tell[1] : b.open ? `「${b.title}」学过了，再进去看一遍也行。` : `「${b.title}」你在课程网站上学过了。这扇门里还没做。`, b.open && (() => walkTo(b)), b.word ?? "进去"); else if (P.go) say(); }
 
 // ---------- 画 ----------
 // 竖屏：从第一排门的名字到 Mio 脚下是 215 像素，上下的卡片和话框占 200，要都放得下
@@ -137,7 +138,7 @@ const css = v => v * cam.d, X = x => (x - cam.x) * cam.z, Y = y => (y - cam.y) *
 function text(s, x, y, size, c, { w = 700, glow: b = 0, align = "center", max } = {}) { g.font = `${w} ${Math.round(css(size))}px ${FONT}`; g.textAlign = align; g.textBaseline = "middle"; let rows = [s]; if (max && g.measureText(s).width > max) { const cut = s.indexOf("：") + 1; let i = cut > 1 && g.measureText(s.slice(cut)).width <= max ? cut : s.length; while (i > 1 && g.measureText(s.slice(0, i)).width > max) i--; if (/^[，。、：？！]/.test(s.slice(i))) i--; rows = [s.slice(0, i), s.slice(i)]; } const lh = css(size) * 1.24; g.shadowColor = b; g.shadowBlur = b ? css(9) : 0; g.fillStyle = c; rows.forEach((r, i) => g.fillText(r, x, y + (i - (rows.length - 1) / 2) * lh)); g.shadowBlur = 0; return rows.length; }
 function labels(t) {
   const k = cam.z / cam.d; if (!M.doors) { for (const o of M.gates) { const s = clamp(6.4 * k, 20, 38); text(o.title, X(o.x), Y(o.y - 65), s, "#fff", { w: 900, glow: o.c }); text(o.sub, X(o.x), Y(o.y - 55), clamp(3.2 * k, 13, 18), o.c); } return; }
-  const size = clamp(4.2 * k, 13, 19); for (const o of M.doors) { const x = X(o.x); if (x < -css(200) || x > cv.width + css(200)) continue; const ok = done.includes(o.id); if (o.open) { g.fillStyle = "rgba(10,8,40,.78)"; g.strokeStyle = o.c; g.lineWidth = css(1.500); g.beginPath(); g.roundRect(X(o.x - 30), Y(15), 60 * cam.z, 17 * cam.z, css(8)); g.fill(); g.stroke(); } text(o.title, x, Y(23.5), size, o.open ? "#fff" : "#a9aee0", { w: o.open ? 800 : 500, max: 56 * cam.z, glow: o.open && o === near ? o.c : 0 }); if (ok) { text("学完了", x, Y(WALL - 30), clamp(3 * k, 12, 16), "#ffd98a", { w: 800, glow: "#ffb64a" }); } }
+  const size = clamp(4.2 * k, 13, 19); for (const o of M.doors) { const x = X(o.x); if (x < -css(200) || x > cv.width + css(200)) continue; const ok = done.includes(o.id); if (o.open) { g.fillStyle = "rgba(10,8,40,.78)"; g.strokeStyle = o.c; g.lineWidth = css(1.500); g.beginPath(); g.roundRect(X(o.x - 30), Y(15), 60 * cam.z, 17 * cam.z, css(8)); g.fill(); g.stroke(); } text(o.title, x, Y(23.5), size, o.open ? "#fff" : "#a9aee0", { w: o.open ? 800 : 500, max: 56 * cam.z, glow: o.open && o === near ? o.c : 0 }); if (ok) { text("学完了", x, Y(WALL - (o.open ? 30 : 7)), clamp(3 * k, 12, 16), "#ffd98a", { w: 800, glow: "#ffb64a" }); } }
   for (const s of M.segs) { const a = X(s.x), b = X(s.to); if (b < 0 || a > cv.width) continue; g.font = `800 ${Math.round(css(clamp(4 * k, 14, 21)))}px ${FONT}`; const w = g.measureText(s.title).width + css(28), x = Math.min(Math.max(a + 15 * cam.z, css(12)), b - w); text(s.title, x, Y(7), clamp(4 * k, 14, 21), M.c, { w: 800, align: "left", glow: M.c }); }
 }
 function loop(t) {
