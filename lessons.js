@@ -1,19 +1,16 @@
-// 六节做好的课。
-// 改课只改这里。每课都走：开场 → 任务 → 比较（先说一句、换个方式、开关对比）→ 自己试试 → 学习成果。
+// 最早做的六课，和把所有课合在一起的地方。
+// 每课都走：开场 → 任务 → 比较（先说一句、换个方式、开关对比）→ 自己试试 → 学习成果。
 // sel 是学生选了哪些词块：{ 组名: 第几个 }，附件是 { file: 1 }。reply(sel) 给出事先写好的回答，全在这台电脑上算，不联网。
 
-export const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const br = s => esc(s).replace(/\n/g, "<br>"), has = (t, ...w) => w.every(x => t.includes(x));
-const mark = (t, ok) => `<mark class="${ok ? "ok" : "bad"}">${esc(t)}</mark>`;
-export const plain = html => html.replace(/<br>/g, "\n").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+import { esc, br, has, mark, bars, pct, code } from "./kit.js"; import { ROUTES } from "./routes.js";
+import talk from "./lessons-talk.js"; import judge from "./lessons-judge.js"; import learn from "./lessons-learn.js"; import image from "./lessons-image.js"; import agent from "./lessons-agent.js"; import nlp from "./lessons-nlp.js"; import data from "./lessons-data.js"; import prompt from "./lessons-prompt.js"; import build from "./lessons-build.js"; import make from "./lessons-make.js"; import python from "./lessons-python.js"; import web from "./lessons-web.js"; import sql from "./lessons-sql.js"; import javac from "./lessons-javac.js"; import test from "./lessons-test.js";
 
 // ---------- U1 猜下一个词 ----------
 const NEXT = [["图书角", .6], ["同学", .3], ["月亮", .1]], HALF = "放学后，我把借来的书还给";
 export const draw = (list, r = Math.random()) => { for (const [t, p] of list) if ((r -= p) < 0) return t; return list.at(-1)[0]; };
-const bars = (list, unit) => `<div class="bars">${list.map(([t, p]) => `<div><span>${t}</span><i style="--p:${p}"></i><b>${unit(p)}</b></div>`).join("")}</div>`;
 const many = how => { const got = Array.from({ length: 10 }, () => (how ? draw(NEXT) : NEXT[0][0])); return `<p>「${HALF}……」连着接了 10 次：</p><p class="toks">${got.map(t => `<span class="${t === "月亮" ? "odd" : ""}">${t}</span>`).join("")}</p>${bars(NEXT.map(([t]) => [t, got.filter(x => x === t).length / 10]), p => Math.round(p * 10) + " 次")}`; };
 const TREE = { start: [["小猫", .55, "cat"], ["猫头鹰", .35, "owl"], ["石头", .1]], cat: [["，它住在活动室", .7], ["，它会飞", .3]], owl: [["，它喜欢夜晚", .8], ["，它怕黑", .2]] };
-const pct = p => Math.round(p * 100) + "%", nextChips = k => TREE[k].map(([t, p]) => ({ t, tip: pct(p) }));
+const nextChips = k => TREE[k].map(([t, p]) => ({ t, tip: pct(p) }));
 
 // ---------- U5 拿出依据 ----------
 const ZINE = "原创虚构刊物《折页信》第四期：主题是雨后的校园，截稿日为5月12日，投稿只收手绘图。", TRIP = "原创虚构活动“纸舟漂流日”：地点在南湖小码头，上午9点集合，每队最多4人，需自带雨衣。";
@@ -43,10 +40,9 @@ const L1_CHECKS = (t, s) => [["写明给谁看", s.who === 0], ["写明放哪些
 export const readCard = t => ({ nick: /昵称(?:是|叫|为|[:：])?\s*[“「"]?([^，。；,;.\s”」"]{1,16})/.exec(t)?.[1], hobby: /爱好(?:是|为|[:：])?\s*[“「"]?([^，。；,;.”」"\n]{1,32})/.exec(t)?.[1]?.trim(), who: /给([^，。；,;.\n]{1,30}?)看/.exec(t)?.[1] });
 
 // ---------- V5 需求要说清楚 ----------
-const code = (src, out, note) => `<div class="code"><pre>${esc(src)}</pre><div><b>${esc(out)}</b><span>${esc(note)}</span></div></div>`;
 export const SHARE = { A: { name: "向下取整", src: "return total // people", run: (t, p) => Math.floor(t / p) }, B: { name: "总是多收 1 元", src: "return total // people + 1", run: (t, p) => Math.floor(t / p) + 1 }, C: { name: "不够就进一", src: "return (total + people - 1) // people", run: (t, p) => Math.floor((t + p - 1) / p) } };
 export const CASES = [[100, 3, 34], [90, 3, 30], [10, 4, 3]];
-const v5 = s => { const W = [code("print(total // people)", "33", "3 人只收 99 元，还差 1 元"), code("print((total + people - 1) // people)", "34", "3 人收 102 元，多出 2 元"), code("print(total - (total // people) * people)", "1", "只打印了分不完的 1 元")];
+const v5 = s => { const W = [code("py", "print(total // people)", "33", "3 人只收 99 元，还差 1 元"), code("py", "print((total + people - 1) // people)", "34", "3 人收 102 元，多出 2 元"), code("py", "print(total - (total // people) * people)", "1", "只打印了分不完的 1 元")];
   if (s.rule >= 0) return `<p>零头的规矩说清了，只剩一种写法：</p>${W[1]}<p>每人交 34 元${s.rule === 1 ? "，多出来的 2 元记进班费" : "，一共收 102 元，没有少收"}。</p>`;
   return s.unit >= 0 ? `<p>都是整数，可是零头怎么办没说，有两种写法：</p>${W[0]}${W[1]}` : `<p>我写了三种，你看用哪个？</p>${W.join("")}`; };
 const V5_CHECKS = (t, s) => [["每人交整数元", s.unit >= 0 || s.rule >= 0], ["零头怎么办，写清楚了", s.rule >= 0], ["只剩一个答案", s.rule >= 0]];
@@ -56,7 +52,7 @@ const table = k => `<table><thead><tr><th>用例</th><th>应该</th><th>算出�
 // Mio 说的话写成 [表情, 话]。表情见 art.js 的 FACE
 export const LESSONS = {
   U1: {
-    route: "understand", prop: "words", tag: "可能性由课程写好，结果当场抽", ask: "AI 是怎么接着往下说的？", lead: "试着给一句话接上一个词。", mio: ["happy", "你说上半句，我接下半句。我是怎么接的？进来看看。"],
+    prop: "words", tag: "可能性由课程写好，结果当场抽", ask: "AI 是怎么接着往下说的？", lead: "试着给一句话接上一个词。", mio: ["happy", "你说上半句，我接下半句。我是怎么接的？进来看看。"],
     task: { title: "同一句话，两种接法", text: "AI 会根据前文，给每个词算一个可能性。我们用两种办法挑词，看看接出来有什么不同。", cards: [["one", "每次都选最可能的", "谁的可能性最高，就接谁"], ["many", "按可能性抽一个", "可能性高的容易抽中，低的也有机会"]], mio: ["dots", "先猜猜：哪一种接出来，每次都一样？"] },
     first: { label: "先给它半句话：", chip: HALF, reply: () => `<p>${HALF}<b class="add">图书角</b></p>${bars(NEXT, pct)}<p class="dim">这一次，选的是最可能的那个。</p>`, mio: [["lead", "点一下那半句话，再点「送出」。"], ["normal", "三个词都接得上，可能性不一样。「月亮」也有 10%。"]] },
     again: { label: "这次换个挑词的办法：", groups: [["how", "怎么挑", ["每次都选最可能的", "按可能性抽一个"]], ["n", "接几次", ["接 1 次", "连着接 10 次"]]], need: 1, say: s => `${HALF}……（${s.how ? "按可能性抽一个" : "每次都选最可能的"}，${s.n ? "连着接 10 次" : "接 1 次"}）`,
@@ -76,10 +72,10 @@ export const LESSONS = {
   },
 
   U5: {
-    route: "understand", prop: "zine", ask: "AI 说的这一句，依据在哪儿？", lead: "给 AI 加一份资料，再逐句核对。", mio: ["doubt", "你问我一本我没看过的刊物。我答得上来吗？"],
+    prop: { paper: ["雨后的校园", "5月12日", "只收手绘图"] }, ask: "AI 说的这一句，依据在哪儿？", lead: "给 AI 加一份资料，再逐句核对。", mio: ["doubt", "你问我一本我没看过的刊物。我答得上来吗？"],
     task: { title: "同一个问题，问两遍", text: "《折页信》是一本虚构的刊物。先空着手问，再把征稿资料交给 AI 问，比一比两次回答。", cards: [["short", "空着手问", "AI 手里没有这本刊物的资料"], ["file", "带着资料问", "把征稿的那段话一起给它"]], mio: ["dots", "没看过资料，我该说不知道，还是编一个？"] },
-    first: { label: "先空着手问：", chip: "《折页信》第四期的主题、截稿日和投稿类型分别是什么？", reply: () => u5({}), checks: 1, mio: [["lead", "点一下那个问题，再点「送出」。"], ["normal", "这回它老实说不知道。没有依据，就不该编。"]] },
-    again: { label: "把资料附上，再说清怎么答：", base: "《折页信》第四期的主题、截稿日和投稿类型分别是什么？", file: ["征稿资料", ZINE], groups: [["more", "再多问一样", ["还想知道稿子寄到哪里"]], ["lack", "资料里没有的", ["就说资料里没写", "猜一个最可能的"]], ["src", "依据", ["每一条都写明出自哪一句"]]], need: 0, reply: u5, checks: 1,
+    first: { label: "先空着手问：", chip: "《折页信》第四期的主题、截稿日和投稿类型分别是什么？", reply: () => u5({}), mio: [["lead", "点一下那个问题，再点「送出」。"], ["normal", "这回它老实说不知道。没有依据，就不该编。"]] },
+    again: { label: "把资料附上，再说清怎么答：", base: "《折页信》第四期的主题、截稿日和投稿类型分别是什么？", file: ["征稿资料", ZINE], groups: [["more", "再多问一样", ["还想知道稿子寄到哪里"]], ["lack", "资料里没有的", ["就说资料里没写", "猜一个最可能的"]], ["src", "依据", ["每一条都写明出自哪一句"]]], need: 0, reply: u5,
       mio: [["lead", "先点「征稿资料」附上，再挑一两样，送出。"], s => (!s.file ? ["ask", "资料还没附上，它只能说不知道。"] : s.more !== 0 ? ["happy", "三条都在资料里。再问一样资料没写的，看它怎么答？"] : s.lack !== 0 ? ["warn", "橙色那句，资料里没有。是它自己补上去的。"] : ["love", "没有就说没有。这样的回答，每一句都查得到。"])] },
     compare: { toggle: "附上资料", off: { more: 0, lack: 0 }, on: { more: 0, lack: 0, file: 1 }, legend: 1, mio: [["normal", "没有资料，它说不知道。不骗人，可你也没得到答案。"], ["happy", "有了资料，每一句都能指着原文对。"]], quiz: { q: "给出资料后，仍需要查回答里的关键事实吗？", o: ["对", "错"], a: 0, why: "给了资料，它也可能抄错，或者多写一句。要紧的几处，还得对一遍。" } },
     trial: { task: "换个情境：查纸舟漂流日。AI 看着通知答了四句，有一句没有依据。把它找出来。", ph: "你会查哪几处？",
@@ -95,11 +91,11 @@ export const LESSONS = {
   },
 
   P1: {
-    route: "prompting", prop: "board", ask: "只说「写个通知」，AI 知道你要什么吗？", lead: "写一条能一项项检查的请求。", mio: ["ask", "要写通知？给谁看的呀？我等你告诉我。"],
+    prop: "board", ask: "只说「写个通知」，AI 知道你要什么吗？", lead: "写一条能一项项检查的请求。", mio: ["ask", "要写通知？给谁看的呀？我等你告诉我。"],
     task: { title: "同一则通知，说两遍", text: "观星社要请新成员来参加活动。我们发两次请求，比一比 AI 写回来的通知。", cards: [["short", "简短内容", "只说要写一则通知"], ["clear", "明确内容", "做什么、给谁看、包含内容、风格、不要什么，五件事都说清"]], mio: ["dots", "你猜，哪一则通知贴出去，人能找到地方？"] },
-    first: { label: "先只说一句：", chip: "写观星社新成员通知", reply: () => `<p>${br(p1({}))}</p>`, checks: 1, mio: [["lead", "点一下那句话，再点「送出」。"], ["ask", "读着挺热闹。可是几点、在哪儿、带什么，你找得到吗？"]] },
+    first: { label: "先只说一句：", chip: "写观星社新成员通知", reply: () => `<p>${br(p1({}))}</p>`, mio: [["lead", "点一下那句话，再点「送出」。"], ["ask", "读着挺热闹。可是几点、在哪儿、带什么，你找得到吗？"]] },
     again: { label: "把另外四件事也说清：", base: "写观星社新成员通知", groups: [["who", "给谁看", ["第一次参加的同学", "感兴趣的人"]], ["what", "包含内容", ["周三16:30，创作室，带铅笔", "丰富的活动内容"]], ["how", "风格", ["用简短友好的语气，80字以内", "写得吸引人一点"]], ["no", "不要什么", ["不编造报名链接或联系方式", "不要写得太无聊"]]], need: 1, flip: 1, say: s => ["做什么：写观星社新成员通知", ...LESSONS.P1.again.groups.filter(g => s[g[0]] >= 0).map(g => `${g[1]}：${g[2][s[g[0]]]}`)].join("\n"),
-      reply: s => `<p>${br(p1(s))}</p>`, checks: 1, mio: [["lead", "每件事挑一种说法，再送出。挑错了可以换。"], s => (s.what !== 0 ? ["dots", "「丰富的活动内容」我不知道是什么，只好说「另行通知」。"] : s.who !== 0 ? ["dots", "「感兴趣的人」是谁呢？我没法专门写给新成员。"] : s.how !== 0 ? ["warn", "「吸引人一点」，我就越写越长，超过 80 字了。"] : s.no !== 0 ? ["warn", "你没说不许加联系方式，我就多写了一句。"] : ["love", "四条都对上了！这五件事，每一件都能检查。"])] },
+      reply: s => `<p>${br(p1(s))}</p>`, mio: [["lead", "每件事挑一种说法，再送出。挑错了可以换。"], s => (s.what !== 0 ? ["dots", "「丰富的活动内容」我不知道是什么，只好说「另行通知」。"] : s.who !== 0 ? ["dots", "「感兴趣的人」是谁呢？我没法专门写给新成员。"] : s.how !== 0 ? ["warn", "「吸引人一点」，我就越写越长，超过 80 字了。"] : s.no !== 0 ? ["warn", "你没说不许加联系方式，我就多写了一句。"] : ["love", "四条都对上了！这五件事，每一件都能检查。"])] },
     compare: { toggle: "五件事都说清", off: {}, on: { who: 0, what: 0, how: 0, no: 0 }, mio: [["ask", "这是只说一句的。时间地点呢？"], ["happy", "这是说清五件事的。拿着就能去。"]] },
     trial: { task: "轮到你了。在社团群邀请观星社新成员：周三16:30在创作室集合，带铅笔。语气简短友好，80字以内，不加链接或联系方式。", ph: "用你自己的话，写给 AI……", input: 1, checks: P1_CHECKS,
       start: () => ({ mio: ["lead", "这次没有词块了，你自己写。漏了什么，我会问你。"] }),
@@ -111,10 +107,10 @@ export const LESSONS = {
   },
 
   P3: {
-    route: "prompting", prop: "papers", ask: "没给资料，AI 会怎么回答？", lead: "把资料给 AI，再核对它有没有说错。", mio: ["doubt", "你问我一件我不知道的事，我会怎么办呢？"],
+    prop: { paper: ["12月6日", "14:20", "北楼创作室"] }, ask: "没给资料，AI 会怎么回答？", lead: "把资料给 AI，再核对它有没有说错。", mio: ["doubt", "你问我一件我不知道的事，我会怎么办呢？"],
     task: { title: "同一场活动，介绍两遍", text: "请 AI 向新同学介绍「纸桥挑战」。第一遍只说一句，第二遍把活动资料也交给它。", cards: [["short", "只说一句", "AI 手里什么资料都没有"], ["file", "附上资料", "把写着日期、地点的资料一起给它"]], mio: ["dots", "日期只写在资料里。没看过资料，能说对吗？"] },
-    first: { label: "不给资料，先说一句：", chip: "向新同学介绍纸桥挑战", reply: () => `<p>${p3({})}</p>`, checks: 1, mio: [["lead", "点一下那句话，再点「送出」。"], ["warn", "日期地点说得有模有样。可我们没告诉过它呀。"]] },
-    again: { label: "把资料附上，再说清要求：", base: "向新同学介绍纸桥挑战", file: ["活动资料", BRIDGE], groups: [["form", "怎么排", ["前三行依次写日期、时间、地点"]], ["size", "还要写", ["再写人数、分组和材料费用"]], ["no", "不要什么", ["不加奖品或链接"]]], need: 0, reply: s => `<p>${p3(s)}</p>`, checks: 1,
+    first: { label: "不给资料，先说一句：", chip: "向新同学介绍纸桥挑战", reply: () => `<p>${p3({})}</p>`, mio: [["lead", "点一下那句话，再点「送出」。"], ["warn", "日期地点说得有模有样。可我们没告诉过它呀。"]] },
+    again: { label: "把资料附上，再说清要求：", base: "向新同学介绍纸桥挑战", file: ["活动资料", BRIDGE], groups: [["form", "怎么排", ["前三行依次写日期、时间、地点"]], ["size", "还要写", ["再写人数、分组和材料费用"]], ["no", "不要什么", ["不加奖品或链接"]]], need: 0, reply: s => `<p>${p3(s)}</p>`,
       mio: [["lead", "先点「活动资料」附上，再挑要求，送出。"], s => (!s.file ? ["warn", "资料还没附上。标橙色的，都是它编的。"] : s.no !== 0 ? ["ask", "日期对了。「神秘奖品」是哪来的？资料里没有。"] : s.size !== 0 ? ["dots", "没编了。人数和费用你还没叫它写。"] : ["love", "五条全对，每一处都能在资料里找到。"])] },
     compare: { toggle: "附上资料", off: { form: 0, size: 0, no: 0 }, on: { form: 0, size: 0, no: 0, file: 1 }, legend: 1, mio: [["warn", "一样的要求，没有资料。橙色的地方全是编的。"], ["happy", "绿色的地方，资料里都找得到。"]] },
     trial: { task: "换个情境，独立写一份：把资料交给 AI，让它写一段植物角介绍。要写出植物总数、星期几浇水、植物角在哪里。60字以内，不加资料里没有的内容。", ph: "写下你的请求……", input: 1, file: ["植物角资料", GARDEN], checks: T_CHECKS,
@@ -127,10 +123,10 @@ export const LESSONS = {
   },
 
   L1: {
-    route: "build", prop: "web", ask: "说几句话，AI 就能做出一张网页名片吗？", lead: "把五件事交代清楚，做一张网页名片。", mio: ["happy", "你来说，我来做。说得越清楚，我做得越像你想的。"],
+    prop: "web", ask: "说几句话，AI 就能做出一张网页名片吗？", lead: "把五件事交代清楚，做一张网页名片。", mio: ["happy", "你来说，我来做。说得越清楚，我做得越像你想的。"],
     task: { title: "同一张名片，做两遍", text: "给虚构的小伙伴「云团」做一张网页名片。第一遍少说几件，第二遍把五件事说全。", cards: [["short", "少说几件", "只说昵称和爱好"], ["clear", "五件事说全", "给谁看、放什么、什么风格、不要什么，都写上"]], mio: ["dots", "没说到的地方，你猜我会怎么办？"] },
-    first: { label: "先少说几件：", chip: "我要做一张网页名片，昵称是云团，爱好是画纸上地图", reply: () => l1({}), checks: 1, mio: [["lead", "点一下那句话，再点「送出」。"], ["doubt", "做是做出来了。给谁看的？我只好先空着。"]] },
-    again: { label: "再补上四件事：", base: "我要做一张网页名片，昵称是云团，爱好是画纸上地图", groups: [["who", "给谁看", ["给纸上星球小队看"]], ["what", "包含内容", ["包含昵称和爱好"]], ["style", "风格", ["清爽、像一张纸卡"]], ["no", "不要什么", ["不要联系方式，也不要外部图片"]]], need: 0, reply: l1, checks: 1,
+    first: { label: "先少说几件：", chip: "我要做一张网页名片，昵称是云团，爱好是画纸上地图", reply: () => l1({}), mio: [["lead", "点一下那句话，再点「送出」。"], ["doubt", "做是做出来了。给谁看的？我只好先空着。"]] },
+    again: { label: "再补上四件事：", base: "我要做一张网页名片，昵称是云团，爱好是画纸上地图", groups: [["who", "给谁看", ["给纸上星球小队看"]], ["what", "包含内容", ["包含昵称和爱好"]], ["style", "风格", ["清爽、像一张纸卡"]], ["no", "不要什么", ["不要联系方式，也不要外部图片"]]], need: 0, reply: l1,
       mio: [["lead", "点一块，就多说一件。可以一件一件加，看名片怎么变。"], s => { const n = ["who", "what", "style", "no"].filter(k => s[k] === 0).length; return n === 4 ? ["love", "五件事齐了，这才像你要的名片。"] : n ? ["happy", `又清楚了一点。还有 ${4 - n} 件没说。`] : ["dots", "一件都没加，名片和刚才一样。"]; }] },
     compare: { toggle: "五件事说全", off: {}, on: { who: 0, what: 0, style: 0, no: 0 }, mio: [["doubt", "没说的地方，我只能空着，或者自己猜。"], ["happy", "说全了，每一处都有根据。"]] },
     trial: { task: "给你编的一个角色做网页名片。告诉 AI 昵称、爱好和给谁看。用虚构昵称，不写真实姓名、学校或电话。", ph: "例如：昵称是……，爱好是……，给……看", input: 1, tag: "按写好的模板做成",
@@ -146,10 +142,10 @@ export const LESSONS = {
   },
 
   V5: {
-    route: "code", prop: "coins", ask: "100 元，3 个人分，每人交多少？", lead: "三份代码给了三个答案，把漏掉的要求补上。", mio: ["doubt", "100 除以 3……除不尽呀。剩下的 1 元归谁？"],
+    prop: "coins", ask: "100 元，3 个人分，每人交多少？", lead: "三份代码给了三个答案，把漏掉的要求补上。", mio: ["doubt", "100 除以 3……除不尽呀。剩下的 1 元归谁？"],
     task: { title: "同一个需求，差一句话", text: "小禾对 AI 说：“活动一共花了 100 元，3 个人分，算每人交多少。”需求少说了一件事：分不完的零头怎么办。", cards: [["short", "少说一句", "零头怎么办，没有说"], ["clear", "补上那句", "说清交整数元，零头怎么收"]], mio: ["dots", "少了那一句，AI 会自己猜。猜出来几种呢？"] },
-    first: { label: "照小禾的原话说：", chip: "活动一共花了 100 元，3 个人分，算每人交多少", reply: () => v5({}), checks: 1, mio: [["lead", "点一下小禾的话，再点「送出」。"], ["warn", "一句话，三个答案。代码都能跑，可该听谁的？"]] },
-    again: { label: "把少说的那句补上：", base: "活动一共花了 100 元，3 个人分，算每人交多少", groups: [["unit", "每人交的钱", ["每人交整数元", "不要出现小数"]], ["rule", "零头怎么办", ["总数只能多，不能少", "多出来的钱记进班费"]]], need: 0, reply: v5, checks: 1, mio: [["lead", "挑词块补一句，再送出。"], s => (s.rule >= 0 ? ["love", "只剩一个答案了！零头怎么办，得你来定。"] : ["ask", "是整数了。可是少 1 元还是多 2 元，它还在猜。"])] },
+    first: { label: "照小禾的原话说：", chip: "活动一共花了 100 元，3 个人分，算每人交多少", reply: () => v5({}), mio: [["lead", "点一下小禾的话，再点「送出」。"], ["warn", "一句话，三个答案。代码都能跑，可该听谁的？"]] },
+    again: { label: "把少说的那句补上：", base: "活动一共花了 100 元，3 个人分，算每人交多少", groups: [["unit", "每人交的钱", ["每人交整数元", "不要出现小数"]], ["rule", "零头怎么办", ["总数只能多，不能少", "多出来的钱记进班费"]]], need: 0, reply: v5, mio: [["lead", "挑词块补一句，再送出。"], s => (s.rule >= 0 ? ["love", "只剩一个答案了！零头怎么办，得你来定。"] : ["ask", "是整数了。可是少 1 元还是多 2 元，它还在猜。"])] },
     compare: { toggle: "补上零头怎么办", off: {}, on: { unit: 0, rule: 0 }, mio: [["warn", "没补的时候，33、34、1，全凭它猜。"], ["happy", "补上以后，只剩 34。"]], quiz: { q: "三种写法结果不同，原因是什么？", o: ["需求没说零头的 1 元怎么办", "AI 不会算除法", "100 元写错了"], a: 0, why: "还差 1 元。需求没说该怎么处理这 1 元。" } },
     trial: { task: "换你来提需求：写一条收钱的规矩，让下面三个用例都算对。", ph: "每人交多少钱，规矩是……", input: 1, tag: "写好的三份代码，结果是当场算的", extra: `<table><thead><tr><th>用例</th><th>每人应该交</th></tr></thead><tbody>${CASES.map(c => `<tr><td>${c[0]} 元，${c[1]} 人</td><td>${c[2]} 元</td></tr>`).join("")}</tbody></table>`,
       start: () => ({ mio: ["lead", "看着表想一想：除不尽怎么办？刚好分完呢？"] }),
@@ -158,7 +154,10 @@ export const LESSONS = {
     finish: { text: "你把需求里漏掉的那句补上了，三个答案变成一个。", points: ["程序怎么处理零头，要由需求说清楚。", "每人交整数又不能少收，就要把零头凑够。"] },
   },
 };
-LESSONS.U5.checks = U5_CHECKS; LESSONS.P1.checks = P1_CHECKS; LESSONS.P3.checks = P3_CHECKS; LESSONS.L1.checks = L1_CHECKS; LESSONS.V5.checks = V5_CHECKS;
+LESSONS.U5.checks = U5_CHECKS; LESSONS.P1.checks = P1_CHECKS; LESSONS.P3.checks = P3_CHECKS; LESSONS.L1.checks = L1_CHECKS; LESSONS.V5.checks = V5_CHECKS; for (const [id, path] of Object.entries({ U1: ["小猫", "，它住在活动室", "不一致", "去找观星社原来的公告对一对"], U5: ["上午9点集合。", "冠军奖品是一本航海笔记。", "说明资料里没有", "时间、地点和数字"], P1: ["帮我写一则通知，周三16:30在创作室集合", "给新成员看，带铅笔，简短友好，80字以内，不要加链接和联系方式"], P3: ["写一段植物角介绍，写出植物总数、星期几浇水、在哪里", { t: "60字以内", file: 1 }], L1: ["做一张名片，昵称是小鹿", "收集落叶", "森林里的朋友", "漏了爱好，加回名片下方"], V5: ["每人交整数元", "钱不能少收", "刚好够就不多收"] })) LESSONS[id].trial.path = path; // path：自己试试怎么走得完，给核对和走查用
+LESSONS.V5.pre = { py: "total = 100\npeople = 3\n" }; // pre：核对代码时垫在前面的几行
+Object.assign(LESSONS, talk, judge, learn, image, agent, nlp, data, prompt, build, make, python, web, sql, javac, test);
+for (const r of ROUTES) for (const l of r.groups.flatMap(g => g.lessons)) if (LESSONS[l.id]) LESSONS[l.id].route = r.id;
 
 // 发出去的整句话：原来那句 + 选中的词块
-export const words = (L, s) => (L.again.say ? L.again.say(s) : [L.again.base ?? L.first.chip, ...L.again.groups.filter(g => s[g[0]] >= 0).map(g => g[2][s[g[0]]])].join("。").replaceAll("？。", "？") + "。") + (s.file ? `（附：${L.again.file[0]}）` : "");
+export const words = (L, s) => (L.again.say ? L.again.say(s) : [L.again.base ?? L.first.chip, ...L.again.groups.filter(g => s[g[0]] >= 0).map(g => g[2][s[g[0]]])].map(t => t.replace(/^`/, "")).join("。").concat("。").replace(/([。？！….!?])。/g, "$1")) + (s.file ? `（附：${L.again.file[0]}）` : "");

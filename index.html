@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>启明 · 全息课堂</title>
-<meta name="description" content="带着机器人 Mio 在全息大厅里走，四扇门通四条走廊，一扇小门一节 AI 素养课，有六课能学。">
+<meta name="description" content="带着机器人 Mio 在全息大厅里走，四扇门通四条走廊，一扇小门一节 AI 素养课，有 148 课能学。">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
@@ -23,10 +23,11 @@
 <section id="lesson" hidden>
   <header><button id="back" aria-label="回走廊"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b id="ttl"></b><ol id="steps"></ol></header>
   <main id="page"></main>
-  <aside id="pal"><div class="say"><b>Mio</b><p id="said" role="status"></p></div><div id="body"></div></aside>
+  <aside id="pal"><div class="say"><b>Mio<span> 留的话</span></b><p id="said" role="status"></p></div><div id="body"></div></aside>
   <footer><div class="bar"><button id="prev">上一页</button><button id="next">下一步</button></div></footer>
 </section>
 <div id="fade" aria-hidden="true"></div>
+<script src="mio.js" data-dock="#body"></script>
 <script type="module" src="main.js"></script>
 </body>
 </html>

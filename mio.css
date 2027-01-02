@@ -1,0 +1,65 @@
+/* Mio 悬浮助手的样子。关在自己的小房间（shadow DOM）里，不影响网页，网页也影响不到它 */
+:host { all: initial; position: fixed; left: 0; bottom: 0; width: 0; height: 0; z-index: 2147483000; --blue: #5149d3; --deep: #3d36b0; --orange: #fdb644; --ink: #26262e; --mute: #64646f; --rule: #e3e1f2; --wash: #f3f1fd; font: 500 15px/1.55 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; color: var(--ink); }
+[hidden] { display: none !important; }
+* { box-sizing: border-box; margin: 0; }
+#cv { position: fixed; left: 0; bottom: 0; pointer-events: none; }
+#me, #bed { position: fixed; left: 0; bottom: 0; padding: 0; border: 0; border-radius: 16px; background: none; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+#me:active { cursor: grabbing; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+:host([mouse]) button:focus-visible { outline: 0; box-shadow: none; } /* 用鼠标、手指点的时候不画框，用键盘时才画 */
+
+#panel { position: fixed; display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid #cfcbea; border-radius: 16px; background: #fff; box-shadow: 0 10px 30px rgb(38 30 90 / .2); overflow-y: auto; animation: up .18s ease-out; }
+@keyframes up { from { opacity: 0; transform: translateY(8px); } }
+#shut { position: absolute; right: 8px; top: 8px; width: 34px; height: 34px; padding: 7px; border: 0; border-radius: 10px; background: none; color: var(--mute); cursor: pointer; }
+#shut:hover, #cite button:hover { background: var(--wash); color: var(--ink); }
+svg { display: block; width: 100%; height: 100%; }
+#said { padding-right: 30px; font-size: 17px; font-weight: 700; line-height: 1.5; text-wrap: pretty; }
+#more:empty, #acts:empty { display: none; }
+
+#cite { display: flex; align-items: center; gap: 6px; padding: 5px 5px 5px 12px; border-radius: 10px; background: #fff3d3; font-size: 13.5px; }
+#cite q { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; quotes: "「" "」"; }
+#cite button { flex: none; width: 28px; height: 28px; padding: 6px; border: 0; border-radius: 8px; background: none; color: var(--mute); cursor: pointer; }
+
+#tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#tools button { display: grid; justify-items: center; gap: 5px; padding: 11px 4px 9px; border: 1px solid var(--rule); border-radius: 12px; background: var(--wash); font-size: 14px; font-weight: 600; cursor: pointer; }
+#tools svg { width: 25px; height: 25px; color: var(--blue); }
+#tools button:hover { border-color: var(--blue); background: #ebe8fc; }
+
+#acts { display: flex; flex-wrap: wrap; gap: 8px; }
+#acts button, #more button { min-height: 40px; padding: 6px 14px; border: 1px solid #c9c4ec; border-radius: 10px; background: #fff; font-weight: 600; cursor: pointer; }
+#acts button:hover, #more button:hover { background: var(--wash); border-color: var(--blue); }
+#acts .main { border-color: var(--blue); background: var(--blue); color: #fff; }
+#acts .main:hover { background: var(--deep); }
+
+.dim { color: var(--mute); font-size: 14px; }
+.dim b { color: var(--ink); font-size: 17px; font-variant-numeric: tabular-nums; }
+.card { padding: 10px 14px 12px; border-radius: 12px; background: var(--wash); }
+.card small, li small { display: block; color: var(--mute); font-size: 13px; }
+.card b { font-size: 18px; }
+dl { padding: 10px 14px; border-radius: 12px; background: var(--wash); }
+dt { color: var(--deep); font-weight: 700; }
+dt:not(:first-child) { margin-top: 8px; }
+#more ul { max-height: 220px; padding: 0; overflow-y: auto; list-style: none; }
+#more li { padding: 10px 0; border-top: 1px solid var(--rule); }
+#more li q { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; quotes: "「" "」"; }
+#more li button { min-height: 34px; margin: 6px 8px 0 0; padding: 3px 12px; font-size: 14px; }
+
+#talk { display: flex; gap: 6px; align-items: center; }
+#in { flex: 1; min-width: 0; height: 42px; padding: 0 12px; border: 1px solid #c9c4ec; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; }
+#in::placeholder { color: #75757f; }
+#mic, #send { flex: none; height: 42px; border: 1px solid #c9c4ec; border-radius: 10px; background: #fff; cursor: pointer; }
+#mic { width: 42px; padding: 9px; color: var(--blue); }
+#mic[aria-pressed=true] { background: #d8342b; border-color: #d8342b; color: #fff; }
+#send { padding: 0 14px; font-weight: 600; }
+#mic:not([aria-pressed=true]):hover, #send:hover { background: var(--wash); }
+#bye { align-self: flex-start; padding: 2px 0; border: 0; background: none; color: var(--mute); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+#bye:hover { color: var(--ink); }
+
+#chip { position: fixed; max-width: 280px; padding: 8px 13px; border: 1px solid #cfcbea; border-radius: 12px; background: #fff; box-shadow: 0 6px 18px rgb(38 30 90 / .16); font-weight: 600; pointer-events: none; }
+#chip:empty { visibility: hidden; }
+#ring { position: fixed; border: 3px solid var(--orange); border-radius: 10px; background: rgb(253 182 68 / .14); pointer-events: none; }
+#sr { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (prefers-reduced-motion: reduce) { #panel { animation: none; } }
+@media print { :host { display: none; } }
